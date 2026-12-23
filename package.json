@@ -27,7 +27,7 @@
     "node": ">=v18"
   },
   "scripts": {
-    "start": "npm-run-all -p electron:serve ng:serve",
+    "start": "npm-run-all --race -p electron:serve ng:serve",
     "build": "npm run electron:serve-tsc && ng build --base-href ./",
     "build:prod": "npm run build -- -c production",
     "buildsize": "sh ./bin/buildSizeCheck.sh",
@@ -36,7 +36,7 @@
     "check:tsc": "tsc --project ./tsconfig.json --noEmit && tsc --project ./tsconfig-serve.json --noEmit && tsc --project ./tsconfig.worker.json --noEmit",
     "hasRemote": "sh ./bin/hasRemoteCheck.sh",
     "electron": "npm run hasRemote && npm run build:prod && electron-builder build && npm run buildsize",
-    "electron:serve": "wait-on tcp:4200 && npm run electron:serve-tsc && npx electron . --serve",
+    "electron:serve": "wait-on http-get://localhost:4200/ && npm run electron:serve-tsc && electron . --serve",
     "electron:serve-tsc": "tsc -p tsconfig-serve.json",
     "ng": "ng",
     "lint": "ng lint",
