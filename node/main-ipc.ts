@@ -358,6 +358,15 @@ export function setUpIpcMessages(ipc, win, pathToAppData, systemMessages) {
    * Close the window / quit / exit the app
    */
   ipc.on('close-window', (event, settingsToSave: SettingsObject, finalObjectToSave: FinalObject) => {
+    const closingWindow = BrowserWindow.fromWebContents(event.sender);
+    if (!closingWindow) return;
+
+    const finishClose = () => {
+      if (closingWindow.isDestroyed()) return;
+      GLOBALS.readyToQuit = true;
+      closingWindow.close();
+    };
+
     // convert shortcuts map to object
     settingsToSave.shortcuts = <any>Object.fromEntries(settingsToSave.shortcuts);
 
@@ -373,18 +382,9 @@ export function setUpIpcMessages(ipc, win, pathToAppData, systemMessages) {
     fs.writeFile(path.join(GLOBALS.settingsPath, 'settings.json'), json, 'utf8', () => {
       if (finalObjectToSave !== null) {
 
-        writeVhaFileToDisk(finalObjectToSave, GLOBALS.currentlyOpenVhaFile, () => {
-          try {
-            GLOBALS.readyToQuit = true;
-            BrowserWindow.getFocusedWindow().close();
-          } catch {}
-        });
-
+        writeVhaFileToDisk(finalObjectToSave, GLOBALS.currentlyOpenVhaFile, finishClose);
       } else {
-        try {
-          GLOBALS.readyToQuit = true;
-          BrowserWindow.getFocusedWindow().close();
-        } catch {}
+        finishClose();
       }
     });
   });
